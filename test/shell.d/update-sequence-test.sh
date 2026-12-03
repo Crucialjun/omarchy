@@ -20,6 +20,7 @@ steps=(
   omarchy-snapshot
   omarchy-update-stay-awake
   omarchy-update-dev
+  omarchy-update-legacy-mac-check
   omarchy-update-boot
   omarchy-update-keyring
   omarchy-update-system-pkgs
@@ -89,6 +90,7 @@ expected_steps() {
     omarchy-snapshot \
     omarchy-update-stay-awake \
     omarchy-update-dev \
+    omarchy-update-legacy-mac-check \
     omarchy-update-keyring \
     omarchy-update-system-pkgs \
     omarchy-migrate:--pending \
