@@ -5,8 +5,8 @@
 -- Omarchy's apps and agents' tools are all Wayland. At start it shows its
 -- background, the logo with TINY beneath it (tiny.pam, made with ImageMagick
 -- from the Omarchy font's logo glyph), a status bar (omarchy-tiny-status:
--- workspaces, clock and battery) and a terminal, plus queued next-boot work
--- and drives that unlock with their keyfile; user start-ups stay off.
+-- workspaces, clock and battery) and a terminal, plus queued next-boot work;
+-- drive automount and user start-ups stay off.
 
 local M = {}
 
@@ -25,9 +25,20 @@ if o.tiny() then
   -- included.
   function o.exec_on_start() end
 
+  -- Launch directly into a systemd scope instead of uwsm-app, which starts
+  -- wayland-wm-app-daemon (~17 MiB of Python) and leaves it resident.
+  function o.launch(command)
+    return "systemd-run --user --scope --slice=app-graphical.slice --collect --quiet --same-dir -- " .. command
+  end
+
   hl.config({
     xwayland = {
       enabled = false,
+    },
+    -- Skip syncing the xcursor theme with GSettings, which otherwise
+    -- D-Bus-activates gvfsd, gvfsd-fuse and dconf-service at Hyprland startup.
+    cursor = {
+      sync_gsettings_theme = false,
     },
   })
 
@@ -35,7 +46,6 @@ if o.tiny() then
   hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
     hl.exec_cmd("omarchy-provision-next-boot")
-    hl.exec_cmd("sleep 2 && " .. o.launch("omarchy-drive-automount"))
     hl.exec_cmd(o.launch("omarchy-tiny-background " .. o.shell_quote(image)))
     hl.exec_cmd(o.launch("omarchy-tiny-status"))
     hl.exec_cmd("omarchy-launch-terminal")
